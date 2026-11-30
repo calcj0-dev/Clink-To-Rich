@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>管理：億までチャリン ランキング</title>
+    <style>
+      body { font-family: system-ui, "Hiragino Sans", "Noto Sans JP", sans-serif; margin: 0; padding: 16px; background: #fff7ef; color: #1a1f2b; }
+      h1 { font-size: 18px; margin: 0 0 12px; }
+      .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+      input { font: inherit; padding: 8px 10px; border: 2px solid #f3c3ad; border-radius: 10px; min-width: 260px; }
+      button { font: inherit; padding: 8px 14px; border-radius: 999px; border: 1px solid #f3c3ad; background: #fff; cursor: pointer; font-weight: 700; }
+      button.on { background: #ff7a59; border-color: #ff7a59; color: #fff; }
+      button.del { background: #e23b3b; border-color: #e23b3b; color: #fff; padding: 4px 12px; }
+      table { border-collapse: collapse; width: 100%; background: #fff; border-radius: 12px; overflow: hidden; }
+      th, td { padding: 8px; border-bottom: 1px solid #f6dccf; text-align: left; font-size: 14px; }
+      td.num { text-align: right; font-variant-numeric: tabular-nums; }
+      td.dev { font-family: ui-monospace, monospace; font-size: 11px; color: #8a6a5c; }
+      #msg { min-height: 1.4em; color: #8a6a5c; }
+    </style>
+  </head>
+  <body>
+    <h1>億までチャリン ランキングの管理</h1>
+    <p>ふさわしくない名前・ありえない点数を見つけたら「消す」を押してください。その端末の記録が、全期間・今週・先週から消えます（名前を変えてもう一度載せることはできます）。</p>
+    <div class="bar">
+      <input id="token" type="password" placeholder="合言葉（Vercel の ADMIN_TOKEN）" autocomplete="off" />
+      <button id="all" class="on" type="button">全期間</button>
+      <button id="week" type="button">今週</button>
+      <button id="reload" type="button">読み込む</button>
+    </div>
+    <p id="msg"></p>
+    <table>
+      <thead><tr><th>順位</th><th>名前</th><th>合計</th><th>称号</th><th>日時</th><th>端末の記号</th><th></th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <script>
+      // 合言葉はこのタブの中だけに覚える（閉じると消える）
+      const $ = (id) => document.getElementById(id);
+      const token = $('token');
+      token.value = sessionStorage.getItem('ctr-admin') || '';
+      let period = 'all';
+      const yen = (n) => Number(n).toLocaleString('ja-JP') + '円';
+      const when = (ms) => (ms ? new Date(ms).toLocaleString('ja-JP', { timeZone: 'Asia/Tokyo' }) : '');
+      const text = (s) => document.createTextNode(String(s));
+      const headers = () => ({ authorization: 'Bearer ' + token.value.trim(), 'content-type': 'application/json' });
+      const say = (s) => ($('msg').textContent = s);
+
+      async function reload() {
+        sessionStorage.setItem('ctr-admin', token.value.trim());
+        say('読み込み中…');
+        const res = await fetch('/api/admin?period=' + period, { headers: headers() }).catch(() => null);
+        if (!res) return say('つながりませんでした');
+        if (res.status === 403) return say('合言葉がちがいます');
+        if (res.status === 503) return say('ランキングの置き場（Upstash）がつながっていません');
+        if (!res.ok) return say('読み込めませんでした（' + res.status + '）');
+        const { rows } = await res.json();
+        const tb = $('rows');
+        tb.replaceChildren();
+        for (const r of rows) {
+          const tr = document.createElement('tr');
+          const td = (v, cls) => { const c = document.createElement('td'); if (cls) c.className = cls; c.append(text(v)); tr.append(c); };
+          td(r.rank, 'num'); td(r.name); td(yen(r.total), 'num'); td(r.title); td(when(r.at)); td(r.device, 'dev');
+          const c = document.createElement('td');
+          const b = document.createElement('button');
+          b.className = 'del'; b.type = 'button'; b.textContent = '消す';
+          b.onclick = async () => {
+            if (!confirm('「' + r.name + '」（' + yen(r.total) + '）を消しますか？')) return;
+            const d = await fetch('/api/admin', { method: 'POST', headers: headers(), body: JSON.stringify({ device: r.device }) }).catch(() => null);
+            if (d && d.ok) { say('消しました：' + r.name); reload(); } else say('消せませんでした');
+          };
+          c.append(b); tr.append(c); tb.append(tr);
+        }
+        say(rows.length + '件（' + (period === 'all' ? '全期間' : '今週') + '）');
+      }
+      $('reload').onclick = reload;
+      $('all').onclick = () => { period = 'all'; $('all').className = 'on'; $('week').className = ''; reload(); };
+      $('week').onclick = () => { period = 'week'; $('week').className = 'on'; $('all').className = ''; reload(); };
+      token.addEventListener('keydown', (e) => { if (e.key === 'Enter') reload(); });
+      if (token.value) reload();
+    </script>
+  </body>
+</html>

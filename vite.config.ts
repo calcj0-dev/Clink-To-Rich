@@ -10,6 +10,12 @@ export default defineConfig({
   define: {
     __APP_VERSION__: JSON.stringify(pkg.version),
   },
+  build: {
+    rollupOptions: {
+      // ゲーム（index.html）と、オーナー用のランキングの管理ページ（admin.html。ゲームからはリンクしない）
+      input: { main: 'index.html', admin: 'admin.html' },
+    },
+  },
   test: {
     include: ['tests/**/*.test.ts'],
   },

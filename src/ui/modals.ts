@@ -21,7 +21,7 @@ export function openHow(): void {
   openDialog(t('title.how'), [h('p', { className: 'how-body', text: t('how.body') })]);
 }
 
-/** M2 プライバシーについて（U3。2026-11-25 オーナー決定：Vercel Analytics だけ） */
+/** M2 プライバシーについて（U3。2026-11-25 オーナー決定：Vercel Analytics だけ。2026-11-30 ランキングの分を足した） */
 export function openPrivacy(): void {
   openDialog(t('privacy.title'), [
     h('div', { className: 'privacy-body' }, [
@@ -29,6 +29,7 @@ export function openPrivacy(): void {
       h('p', { text: t('privacy.p2') }),
       h('p', { text: t('privacy.p3') }),
       h('p', { text: t('privacy.p4') }),
+      h('p', { text: t('privacy.p5') }),
       h('p', {}, [externalLink(t('privacy.vercelPolicy'), config.links.vercelPrivacy)]),
     ]),
   ]);

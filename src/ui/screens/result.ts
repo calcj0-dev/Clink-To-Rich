@@ -14,6 +14,8 @@ import { postText } from '../../share/postText';
 import { resultImageBlob } from '../../share/resultImage';
 import { canShareImage, openXIntent, saveImage, shareWithImage } from '../../share/share';
 import { openPrivacy } from '../modals';
+import { openRankingPanel } from '../parts/rankingPanel';
+import { submitScore, type ApiError } from '../../ranking/client';
 import { drawSnapshot } from '../render';
 
 /** 結果画面に出す貯金箱の絵の幅（CSS px） */
@@ -57,6 +59,21 @@ export const resultScreen: ScreenFactory = (app) => {
     saveBtn.disabled = !b;
   });
 
+  // ランキングに載せる（2026-11-30 オーナー決定：押したときだけ送る）
+  const rankMsg = h('p', { className: 'rank-msg', attrs: { role: 'status', 'aria-live': 'polite' } });
+  const rankBtn = button(t('ranking.submit'), async () => {
+    rankBtn.disabled = true;
+    rankMsg.textContent = t('ranking.submitting');
+    try {
+      const res = await submitScore(r.total, r.title);
+      rankMsg.textContent = t('ranking.submitted', { all: res.all.rank, week: res.week.rank }) + (res.best ? '' : `
+${t('ranking.keptBest')}`);
+    } catch (e) {
+      rankMsg.textContent = t((e as ApiError) === 'not_ready' ? 'ranking.notReady' : 'ranking.submitError');
+      rankBtn.disabled = (e as ApiError) === 'not_ready';
+    }
+  }, 'btn btn-primary btn-rank');
+
   const stockLine =
     r.shares === 0
       ? t('result.noStock')
@@ -81,6 +98,7 @@ export const resultScreen: ScreenFactory = (app) => {
       h('p', { className: 'result-title-line', text: t(`titleLines.${r.title}` as MessageKey) }),
     ]),
     h('p', { className: r.newBest ? 'result-best new' : 'result-best', text: r.newBest ? t('result.newBest') : t('result.best', { yen: yen(r.best) }) }),
+    h('div', { className: 'rank-submit' }, [rankBtn, rankMsg, linkButton(t('ranking.view'), () => openRankingPanel())]),
     h('div', { className: 'result-actions' }, [shareBtn, saveBtn]),
     button(t('result.retry'), () => app.go('play'), 'btn btn-primary btn-retry'),
     linkButton(t('result.toTitle'), () => app.go('title')),
