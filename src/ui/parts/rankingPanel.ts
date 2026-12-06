@@ -1,13 +1,11 @@
 // ランキングの画面（2026-11-30 オーナー決定）：全期間／今週、50位まで、自分の順位。タイトル画面と結果画面から開く
+// 称号は出さない（2026-12-06 オーナー指定。称号はデータには残し、管理ページでは見られる）
 
 import type { Board } from '../../../shared/ranking';
 import { t } from '../../i18n';
-import type { MessageKey } from '../../i18n/types';
 import { yen } from '../../money';
 import { fetchBoard, type ApiError } from '../../ranking/client';
 import { button, h } from '../dom';
-
-const titleName = (id: string) => (id ? t(`titles.${id}` as MessageKey) : '');
 
 export function openRankingPanel(start: 'all' | 'week' = 'all', onClose?: () => void): void {
   let period = start;
@@ -30,7 +28,7 @@ export function openRankingPanel(start: 'all' | 'week' = 'all', onClose?: () => 
         b.rows.map((r) =>
           h('li', { className: r.me ? 'rank-row me' : 'rank-row' }, [
             h('span', { className: `rank-no r${Math.min(r.rank, 4)}`, text: String(r.rank) }),
-            h('span', { className: 'rank-who' }, [h('span', { className: 'rank-name', text: r.name }), h('span', { className: 'rank-title', text: titleName(r.title) })]),
+            h('span', { className: 'rank-name', text: r.name }),
             h('span', { className: 'rank-total', text: yen(r.total) }),
           ]),
         ),
