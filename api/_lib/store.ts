@@ -35,13 +35,7 @@ export function redisStore(): Store | null {
       await r.hset(key, { [field]: value });
     },
     async hmget(key, fields) {
-      // 値が JSON に見えると勝手に読みかえられるので、文字のまま受け取る
-      const res = (await r.hmget<Record<string, unknown>>(key, ...fields)) ?? {};
-      return fields.map((f) => {
-        const v = res[f];
-        if (v === null || v === undefined) return null;
-        return typeof v === 'string' ? v : JSON.stringify(v);
-      });
+      return readHmget(await r.hmget(key, ...fields), fields);
     },
     async hdel(key, field) {
       await r.hdel(key, field);
@@ -50,6 +44,19 @@ export function redisStore(): Store | null {
       await r.expire(key, seconds);
     },
   };
+}
+
+/**
+ * HMGET の答えを、fields と同じ順の「文字 or null」の並びにする。
+ * 文字のまま受け取る設定（automaticDeserialization: false）だと、答えは fields と同じ順の並び（["名前", null, …]）で来る。
+ * 読みかえる設定だと { 端末の記号: 名前 } の組で来る。どちらでも読めるようにする
+ * （2026-12-06：並びで来ていたのに組として読み、名前と称号が空になっていた不具合を直した）
+ */
+export function readHmget(res: unknown, fields: string[]): (string | null)[] {
+  const asText = (v: unknown): string | null => (v === null || v === undefined ? null : typeof v === 'string' ? v : JSON.stringify(v));
+  if (Array.isArray(res)) return fields.map((_, i) => asText(res[i]));
+  if (res && typeof res === 'object') return fields.map((f) => asText((res as Record<string, unknown>)[f]));
+  return fields.map(() => null);
 }
 
 /** 管理の合言葉（Vercel の環境変数 ADMIN_TOKEN）と同じか。長さの違いで時間が変わらないように比べる */

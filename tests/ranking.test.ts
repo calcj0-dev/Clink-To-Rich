@@ -1,7 +1,7 @@
 // ランキング（2026-11-30 オーナー決定）：名前の決まり・週の区切り・1端末1枠・順位・名前の変更・管理（一覧と消す）・合言葉
 import { describe, expect, it, vi } from 'vitest';
 import { adminDelete, adminList, board, rename, submit, type Store } from '../api/_lib/board';
-import { isAdmin } from '../api/_lib/store';
+import { isAdmin, readHmget } from '../api/_lib/store';
 import { checkName, checkSubmission, newDeviceId, randomNameNumber, weekId } from '../shared/ranking';
 
 /** メモリの中だけで動く、データの置き場の代わり */
@@ -172,6 +172,22 @@ describe('ランキング', () => {
     expect((await board(st, 'all', null, MON)).rows.map((x) => x.name)).toEqual(['B']);
     expect((await board(st, 'week', null, MON)).rows.map((x) => x.name)).toEqual(['B']);
     expect((await board(st, 'week', null, MON - 2 * DAY)).rows).toEqual([]);
+  });
+});
+
+describe('データの置き場の答えの読み方（HMGET）', () => {
+  const fields = ['aaa', 'bbb', 'ccc'];
+  it('並び（文字のまま受け取る設定。本番はこちら）', () => {
+    expect(readHmget(['たろう', null, '1234'], fields)).toEqual(['たろう', null, '1234']);
+  });
+  it('組（読みかえる設定）', () => {
+    expect(readHmget({ aaa: 'たろう', bbb: null, ccc: 1234 }, fields)).toEqual(['たろう', null, '1234']);
+  });
+  it('JSON の中身（称号と日時）も文字で返す', () => {
+    expect(readHmget([{ title: 't_rich', at: 1 }], ['aaa'])).toEqual(['{"title":"t_rich","at":1}']);
+  });
+  it('空の答え', () => {
+    expect(readHmget(null, fields)).toEqual([null, null, null]);
   });
 });
 
