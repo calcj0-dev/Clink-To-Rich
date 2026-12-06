@@ -99,10 +99,10 @@ export function drawPile(ctx: CanvasRenderingContext2D, rays = true): void {
     drawMoney(ctx, i, currency.tiers[i]!.radius * k);
     ctx.restore();
   }
-  // てっぺんに金色のかぶ
+  // てっぺんにかぶ
   ctx.save();
   ctx.translate(cx, 54);
-  drawTurnip(ctx, config.stock.radius * 1.35, config.stock.color.up);
+  drawTurnip(ctx, config.stock.radius * 1.35, config.stock.color.base); // 白いかぶ（2026-12-06 オーナー指定：金だとかぶに見えない）
   ctx.restore();
   // キラキラ
   sparkle(ctx, cx + 44, 34, 9);
