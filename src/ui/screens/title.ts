@@ -14,15 +14,25 @@ import { openNameDialog } from '../parts/nameDialog';
 import { openRankingPanel } from '../parts/rankingPanel';
 import { soundButton } from '../parts/soundButton';
 import { titleArt } from '../parts/titleArt';
+import { coinRain } from '../parts/coinRain';
 
 export const titleScreen: ScreenFactory = (app) => {
   const best = Number(load('best', '0'));
   const sound = soundButton();
+  const rain = coinRain();
+  // ロゴ：最初の1文字（億）を金色で大きく、残りをコーラルで。下に英語名（2026-12-06）
+  const name = t('meta.name');
+  const chars = [...name];
   // ランキングの名前（2026-11-30 オーナー決定：タイトル画面で設定。最初はランダム、変えられる）
   const nameText = h('span', { className: 'player-name', text: t('name.label', { name: playerName() }) });
   const el = h('section', { className: 'screen screen-title' }, [
     h('div', { className: 'top-bar' }, [h('span', { className: 'version', text: t('title.version', { version: APP_VERSION }) }), sound.el]),
-    h('h1', { className: 'title', text: t('meta.name') }),
+    rain.el,
+    h('h1', { className: 'title logo', attrs: { 'aria-label': name } }, [
+      h('span', { className: 'logo-big', text: chars[0] ?? '' }),
+      h('span', { className: 'logo-rest', text: chars.slice(1).join('') }),
+    ]),
+    h('p', { className: 'logo-en', text: t('meta.nameEn').toUpperCase() }),
     h('p', { className: 'tagline', text: t('meta.tagline') }),
     titleArt(),
     button(t('title.start'), () => app.go('play'), 'btn btn-primary btn-start'),
@@ -39,5 +49,11 @@ export const titleScreen: ScreenFactory = (app) => {
       h('p', {}, [linkButton(t('privacy.title'), openPrivacy)]),
     ]),
   ]);
-  return { el, unmount: sound.dispose };
+  return {
+    el,
+    unmount() {
+      sound.dispose();
+      rain.dispose();
+    },
+  };
 };

@@ -7,7 +7,8 @@ import { createGame } from '../core/game';
 import { setLastResult } from '../game/lastResult';
 import { t } from '../i18n';
 import { drawResultImage, IMAGE_H, IMAGE_W } from '../share/resultImage';
-import { drawMoney, drawTurnip, snapshotBox } from '../ui/render';
+import { snapshotBox } from '../ui/render';
+import { drawPile, PILE_W } from '../ui/parts/titleArt';
 
 function fullCanvas(): HTMLCanvasElement {
   document.body.style.margin = '0';
@@ -36,6 +37,28 @@ export function previewResultImage(seed: number, drops: number, buyEvery: number
   drawResultImage(fullCanvas(), r);
 }
 
+/** 縁取りと影つきの文字（ロゴ用） */
+function logoText(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, size: number, fill: string, shadow: string, stroke = size * 0.2) {
+  const font = 'system-ui, "Hiragino Sans", "Noto Sans JP", sans-serif';
+  ctx.font = `900 ${size}px ${font}`;
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'alphabetic';
+  ctx.lineJoin = 'round';
+  // 下に落ちる影（濃い色の縁取りごと）
+  ctx.lineWidth = stroke;
+  ctx.strokeStyle = shadow;
+  ctx.strokeText(text, x, y + size * 0.08);
+  ctx.fillStyle = shadow;
+  ctx.fillText(text, x, y + size * 0.08);
+  // 白い縁取りと本体
+  ctx.strokeStyle = '#ffffff';
+  ctx.strokeText(text, x, y);
+  ctx.fillStyle = fill;
+  ctx.fillText(text, x, y);
+  return ctx.measureText(text).width;
+}
+
+/** URL を貼ったときのカード画像（2026-12-06：クオリティを上げた。左に大きなロゴ、右にお金の山） */
 export function previewOg(): void {
   const c = fullCanvas();
   c.width = IMAGE_W;
@@ -43,42 +66,44 @@ export function previewOg(): void {
   const ctx = c.getContext('2d');
   if (!ctx) return;
   const bg = ctx.createLinearGradient(0, 0, 0, IMAGE_H);
-  bg.addColorStop(0, '#fff7ef');
-  bg.addColorStop(1, '#ffe6d6');
+  bg.addColorStop(0, '#fff3e6');
+  bg.addColorStop(1, '#ffd9c4');
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, IMAGE_W, IMAGE_H);
 
-  const font = 'system-ui, "Hiragino Sans", "Noto Sans JP", sans-serif';
-  ctx.textAlign = 'center';
-  ctx.font = `900 120px ${font}`;
-  ctx.lineJoin = 'round';
-  ctx.lineWidth = 22;
-  ctx.strokeStyle = '#ffffff';
-  ctx.strokeText(t('meta.name'), IMAGE_W / 2, 190);
-  ctx.fillStyle = '#e0643f';
-  ctx.fillText(t('meta.name'), IMAGE_W / 2, 190);
-  ctx.fillStyle = '#9a6a55';
-  ctx.font = `700 34px ${font}`;
-  ctx.fillText(t('meta.tagline'), IMAGE_W / 2, 255);
-
-  // お金の段を小さい方から並べる（大きさの増え方が分かるように）＋かぶ
-  const tiers = currency.tiers;
-  const maxR = tiers[tiers.length - 1]!.radius;
-  const k = 76 / maxR;
-  let x = 40;
-  const base = 545;
-  const items = tiers.map((tr, i) => ({ i, r: Math.max(12, tr.radius * k) }));
-  const gap = (IMAGE_W - 80 - items.reduce((sum, it) => sum + it.r * 2, 0) - 2 * config.stock.radius * k - 10) / (items.length);
-  for (const it of items) {
-    ctx.save();
-    ctx.translate(x + it.r, base - it.r);
-    drawMoney(ctx, it.i, it.r);
-    ctx.restore();
-    x += it.r * 2 + gap;
-  }
-  const kr = Math.max(12, config.stock.radius * k * 1.2);
+  // 右：お金の山（光のすじ・影・キラキラつき）
   ctx.save();
-  ctx.translate(x + kr, base - kr);
-  drawTurnip(ctx, kr, config.stock.color.base);
+  const k = 1.85;
+  ctx.translate(IMAGE_W - PILE_W * k + 34, 70);
+  ctx.scale(k, k);
+  drawPile(ctx);
   ctx.restore();
+
+  // 左：ロゴ（日本語の名前を「億」「まで」「チャリン」に分けて2行で）
+  const chars = [...t('meta.name')];
+  ctx.save();
+  ctx.translate(70, 0);
+  ctx.rotate(-0.04);
+  const w1 = logoText(ctx, chars[0] ?? '', 0, 250, 210, '#f2b632', '#b7791a', 34);
+  logoText(ctx, chars.slice(1, 3).join(''), w1 + 6, 250, 118, '#ff6a45', '#d4553a', 26);
+  logoText(ctx, chars.slice(3).join(''), 8, 400, 134, '#ff6a45', '#d4553a', 28);
+  ctx.restore();
+
+  // 英語名と一言
+  const font = 'system-ui, "Hiragino Sans", "Noto Sans JP", sans-serif';
+  ctx.font = `900 26px ${font}`;
+  ctx.fillStyle = '#c98a6a';
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  const en = t('meta.nameEn').toUpperCase().split('').join(' ');
+  ctx.fillText(en, 86, 462);
+  const tag = t('meta.tagline');
+  ctx.font = `800 26px ${font}`;
+  const tw = ctx.measureText(tag).width;
+  ctx.fillStyle = 'rgba(255,255,255,0.85)';
+  ctx.beginPath();
+  ctx.roundRect(70, 508, tw + 44, 52, 26);
+  ctx.fill();
+  ctx.fillStyle = '#9a6a55';
+  ctx.fillText(tag, 92, 535);
 }
