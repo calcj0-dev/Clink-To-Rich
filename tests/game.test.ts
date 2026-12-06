@@ -104,6 +104,16 @@ describe('落とす', () => {
     expect(g.play().drops).toBe(2);
   });
 
+  it('落とすと、それまでの「次」が手持ちになる（上に出るまでの間、画面の「次」はこれを出し続ける）', () => {
+    const g = createGame(config, currency, 7);
+    const next = g.nextTier;
+    g.drop(180);
+    expect(g.canDrop()).toBe(false);
+    expect(g.heldTier).toBe(next);
+    g.update(config.box.dropCooldownMs + 50);
+    expect(g.canDrop()).toBe(true);
+  });
+
   it('お金は箱からはみ出さない位置に落ちる', () => {
     const g = createGame(config, currency, 1);
     const tier = g.heldTier;
