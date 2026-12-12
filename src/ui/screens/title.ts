@@ -49,6 +49,8 @@ export const titleScreen: ScreenFactory = (app) => {
       h('p', {}, [linkButton(t('privacy.title'), openPrivacy)]),
     ]),
   ]);
+  // 開発用：?mockrank=1 でランキングを開く
+  if (import.meta.env.DEV && new URLSearchParams(location.search).has('mockrank')) queueMicrotask(() => openRankingPanel());
   return {
     el,
     unmount() {

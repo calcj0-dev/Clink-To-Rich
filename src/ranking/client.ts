@@ -61,6 +61,8 @@ const post = <T>(url: string, body: unknown) =>
   call<T>(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
 
 export function fetchBoard(period: 'all' | 'week'): Promise<Board> {
+  // 開発用：?mockrank=1 で見本のランキングを出す（見た目の確認用。公開版では無視する）
+  if (import.meta.env.DEV && new URLSearchParams(location.search).has('mockrank')) return Promise.resolve(mockBoard(period));
   return call<Board>(`/api/ranking?period=${period}&device=${deviceId()}`);
 }
 
@@ -68,4 +70,17 @@ export type SubmitResult = { all: { rank: number; total: number }; week: { rank:
 
 export function submitScore(total: number, title: string): Promise<SubmitResult> {
   return post<SubmitResult>('/api/score', { device: deviceId(), name: playerName(), total: Math.floor(total), title });
+}
+
+/** 開発用の見本のランキング（一番長い名前や大きな点数で、表示が崩れないか見るため） */
+function mockBoard(period: 'all' | 'week'): Board {
+  const names = ['あいうえおかきくけこさし', 'ABCDEFGHIJKL', '億り人候補0375', 'WWWWWWWWWWWW', '名前', '一二三四五六七八九十一二'];
+  const rows = Array.from({ length: 12 }, (_, i) => ({
+    rank: i + 1,
+    name: names[i % names.length]!,
+    total: Math.round(9_876_543_210 / (i + 1)),
+    title: '',
+    me: i === 4,
+  }));
+  return { period, week: '2026-12-07', rows, me: { rank: 5, total: rows[4]!.total } };
 }
