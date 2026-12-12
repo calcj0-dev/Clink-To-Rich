@@ -1,5 +1,6 @@
 // ランキング（ゲーム側。2026-11-30 オーナー決定）：端末の記号と名前を端末に覚え、Vercel Functions（/api）と話す
 
+import { mockBoard } from '../../shared/mockBoard';
 import { checkName, cleanName, DEVICE_RE, newDeviceId, randomNameNumber, type Board, type NameError } from '../../shared/ranking';
 import { t } from '../i18n';
 import { load, save } from '../storage';
@@ -72,15 +73,3 @@ export function submitScore(total: number, title: string): Promise<SubmitResult>
   return post<SubmitResult>('/api/score', { device: deviceId(), name: playerName(), total: Math.floor(total), title });
 }
 
-/** 開発用の見本のランキング（一番長い名前や大きな点数で、表示が崩れないか見るため） */
-function mockBoard(period: 'all' | 'week'): Board {
-  const names = ['あいうえおかきくけこさし', 'ABCDEFGHIJKL', '億り人候補0375', 'WWWWWWWWWWWW', '名前', '一二三四五六七八九十一二'];
-  const rows = Array.from({ length: 12 }, (_, i) => ({
-    rank: i + 1,
-    name: names[i % names.length]!,
-    total: Math.round(9_876_543_210 / (i + 1)),
-    title: '',
-    me: i === 4,
-  }));
-  return { period, week: '2026-12-07', rows, me: { rank: 5, total: rows[4]!.total } };
-}
