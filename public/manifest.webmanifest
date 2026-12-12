@@ -1,0 +1,23 @@
+{
+  "name": "億までチャリン",
+  "short_name": "億までチャリン",
+  "description": "お金を合体させて1億円を目指す無料ゲーム",
+  "lang": "ja",
+  "start_url": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#fff3e6",
+  "theme_color": "#ff7a59",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

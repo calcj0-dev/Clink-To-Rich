@@ -3,25 +3,65 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>億までチャリン ― 同じお金がくっつくと、1つ上のお金に。</title>
-    <meta name="description" content="1円玉から1億円まで。同じお金をくっつけて育てる、無料のブラウザゲーム。株・会社は架空です。" />
-    <meta name="theme-color" content="#ffffff" />
+    <!-- ページの題名（2026-12-12：SEO のためサブタイトル案Aを入れた） -->
+    <title>億までチャリン｜お金を合体させて1億円を目指す無料ゲーム</title>
+    <meta name="description" content="1円玉から1億円まで。同じお金をくっつけて大きくし、株（かぶ）も買って億り人を目指す無料のブラウザゲーム。スマホですぐ遊べて、ランキングもあります。株・会社は架空です。" />
+    <link rel="canonical" href="%VITE_SITE_URL%" />
+    <meta name="theme-color" content="#ff7a59" />
     <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
-    <!-- OGP（設計書 6章）。絶対URLはビルド時に VITE_SITE_URL から作る。画像 og-default.png は #6 で作る -->
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <!-- OGP（設計書 6章）。絶対URLはビルド時に VITE_SITE_URL から作る -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="億までチャリン" />
-    <meta property="og:title" content="億までチャリン" />
-    <meta property="og:description" content="1円玉から1億円まで。同じお金をくっつけて育てる、無料のブラウザゲーム。株・会社は架空です。" />
+    <meta property="og:title" content="億までチャリン｜お金を合体させて1億円を目指す無料ゲーム" />
+    <meta property="og:description" content="1円玉から1億円まで。同じお金をくっつけて大きくし、株（かぶ）も買って億り人を目指す無料のブラウザゲーム。株・会社は架空です。" />
     <meta property="og:url" content="%VITE_SITE_URL%" />
     <meta property="og:image" content="%VITE_SITE_URL%og-default.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="億までチャリン：1円玉から1億円のケースまで、お金と白いかぶを積み上げた絵" />
     <meta property="og:locale" content="ja_JP" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:site" content="@shooojp19" />
+    <!-- 読み込み前の文の見た目（ゲームが始まると置きかわる） -->
+    <style>
+      .seo-static { max-width: 480px; margin: 0 auto; padding: 48px 24px; font-family: system-ui, "Hiragino Sans", "Noto Sans JP", sans-serif; color: #8a6a5c; line-height: 1.7; text-align: center; }
+      .seo-static h1 { color: #e0643f; font-size: 36px; margin: 0 0 8px; }
+      .seo-static p { font-size: 14px; }
+    </style>
+    <!-- 検索エンジン向けのゲームの情報（構造化データ） -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": ["VideoGame", "WebApplication"],
+        "name": "億までチャリン",
+        "alternateName": "Clink to Rich",
+        "url": "%VITE_SITE_URL%",
+        "image": "%VITE_SITE_URL%og-default.png",
+        "description": "1円玉から1億円まで。同じお金をくっつけて大きくし、株（かぶ）も買って億り人を目指す無料のブラウザゲーム。",
+        "inLanguage": "ja",
+        "genre": ["パズル", "落ち物"],
+        "gamePlatform": ["Web browser", "iOS", "Android"],
+        "applicationCategory": "GameApplication",
+        "operatingSystem": "Any",
+        "isAccessibleForFree": true,
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "JPY" },
+        "author": { "@type": "Person", "name": "shooojp19", "url": "https://x.com/shooojp19" }
+      }
+    </script>
   </head>
   <body>
-    <div id="app"></div>
+    <div id="app">
+      <!-- 読み込み前と、検索エンジン向けの文（ゲームが始まると置きかわる） -->
+      <main class="seo-static">
+        <h1>億までチャリン</h1>
+        <p>お金を合体させて1億円を目指す無料ゲーム。</p>
+        <p>画面を触って指を左右に動かし、離すとお金が落ちます。同じお金がくっつくと、1円玉 → 5円玉 → … → 1万円札 → 札束 → 1億円 と1つ上のお金になります。「かぶ」で株を買うと、株価に合わせて金額が増えたり減ったりします。上の線より上にお金があふれたら、貯金箱が割れて終わりです。みんなのランキングもあります。</p>
+        <p>本作はジョークであり、投資の助言ではありません。株・会社はすべて架空です。</p>
+        <noscript><p>このゲームで遊ぶには JavaScript を有効にしてください。</p></noscript>
+      </main>
+    </div>
     <script type="module" src="./src/main.ts"></script>
   </body>
 </html>

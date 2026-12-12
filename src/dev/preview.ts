@@ -7,7 +7,7 @@ import { createGame } from '../core/game';
 import { setLastResult } from '../game/lastResult';
 import { t } from '../i18n';
 import { drawResultImage, IMAGE_H, IMAGE_W } from '../share/resultImage';
-import { snapshotBox } from '../ui/render';
+import { drawMoney, drawTurnip, snapshotBox } from '../ui/render';
 import { drawPile, PILE_W } from '../ui/parts/titleArt';
 
 function fullCanvas(): HTMLCanvasElement {
@@ -106,4 +106,37 @@ export function previewOg(): void {
   ctx.fill();
   ctx.fillStyle = '#9a6a55';
   ctx.fillText(tag, 92, 535);
+}
+
+/** ホーム画面のアイコン（2026-12-12：SEO・見た目）。?screen=icon。512×512 で描き、撮る大きさで縮める */
+export function previewIcon(): void {
+  const c = fullCanvas();
+  const S = 512;
+  c.width = S;
+  c.height = S;
+  c.style.width = `${S}px`;
+  c.style.height = `${S}px`;
+  const ctx = c.getContext('2d');
+  if (!ctx) return;
+  const bg = ctx.createLinearGradient(0, 0, 0, S);
+  bg.addColorStop(0, '#ffb08a');
+  bg.addColorStop(1, '#ff6a45');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, S, S);
+  // 真ん中の光
+  const glow = ctx.createRadialGradient(S / 2, S * 0.5, 10, S / 2, S * 0.5, S * 0.55);
+  glow.addColorStop(0, 'rgba(255, 244, 214, 0.95)');
+  glow.addColorStop(1, 'rgba(255, 244, 214, 0)');
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, 0, S, S);
+  // 1億円のケースと白いかぶ（アイコンの真ん中の安全な範囲に収める）
+  const top = currency.tiers.length - 1;
+  ctx.save();
+  ctx.translate(S / 2, S * 0.6);
+  drawMoney(ctx, top, 150);
+  ctx.restore();
+  ctx.save();
+  ctx.translate(S / 2, S * 0.27);
+  drawTurnip(ctx, 78, config.stock.color.base);
+  ctx.restore();
 }
